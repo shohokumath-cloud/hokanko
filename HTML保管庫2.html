@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Document Hub</title>
+  <!-- Firebase SDK (Compat Version) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg-color: #f5f5f7;
+      --card-bg: rgba(255, 255, 255, 0.8);
+      --card-solid: #ffffff;
+      --text-main: #1d1d1f;
+      --text-sub: #86868b;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --danger: #ff3b30;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding-bottom: 60px;
+    }
+
+    /* Header Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: #e3f2fd;
+      color: var(--accent);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #34c759;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      outline: none;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 980px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+
+    .btn-secondary {
+      background-color: rgba(0, 0, 0, 0.05);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover { background-color: rgba(0, 0, 0, 0.1); }
+
+    .btn-danger {
+      background-color: rgba(255, 59, 48, 0.1);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background-color: rgba(255, 59, 48, 0.2); }
+
+    /* Layout Main */
+    main {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    /* Group Section */
+    .group-section {
+      margin-bottom: 32px;
+    }
+
+    .group-header {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .group-count {
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 400;
+    }
+
+    /* Item Cards List */
+    .item-list {
+      background: var(--card-solid);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .item-card {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .item-card:last-child {
+      border-bottom: none;
+    }
+
+    .item-card:hover {
+      background-color: rgba(0, 0, 0, 0.02);
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .file-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: #eef5ff;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-date {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .chevron {
+      color: var(--text-sub);
+      font-size: 14px;
+      margin-left: 12px;
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--card-solid);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+      transform: scale(0.95);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: #f9f9fb;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: border 0.2s ease, background 0.2s ease;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-sub);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.6;
+    }
+
+    .loading-spinner {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 12px 16px; }
+      main { padding: 0 12px; margin: 20px auto; }
+      .modal { padding: 20px; }
+      .logo-text { font-size: 17px; }
+      .btn { padding: 7px 14px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <span class="logo-text">HTML Hub</span>
+      <span class="badge"><span class="badge-dot"></span> Firebase クラウド同期中</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="openImportModal()">＋ インポート</button>
+    </div>
+  </header>
+
+  <main id="mainContainer">
+    <div class="loading-spinner">クラウドからデータを読み込み中...</div>
+  </main>
+
+  <!-- インポート モーダル -->
+  <div class="modal-overlay" id="importModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>HTMLファイルの読み込み</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ファイルを選択</label>
+        <input type="file" id="htmlFileInput" accept=".html,.htm" class="form-input" onchange="handleFileSelect(event)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">タイトル</label>
+        <input type="text" id="importTitle" class="form-input" placeholder="例: 探究学習ワークシート">
+      </div>
+      <div class="form-group">
+        <label class="form-label">グループを選択</label>
+        <select id="importGroupSelect" class="form-select" onchange="toggleNewGroupInput(this.value)">
+          <option value="__NEW__">＋ 新しいグループを作成</option>
+        </select>
+      </div>
+      <div class="form-group" id="newGroupWrapper">
+        <label class="form-label">新しいグループ名</label>
+        <input type="text" id="newGroupName" class="form-input" placeholder="例: 数学I">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('importModal')">キャンセル</button>
+        <button class="btn btn-primary" id="saveImportBtn" onclick="saveImportedHTML()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 詳細・編集 モーダル -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>ドキュメントの詳細・編集</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">タイトル</label>
+        <input type="text" id="editTitleInput" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">グループ</label>
+        <select id="editGroupSelect" class="form-select"></select>
+      </div>
+      <div class="modal-actions" style="justify-content: space-between;">
+        <button class="btn btn-danger" onclick="deleteCurrentItem()">削除</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary" onclick="closeModal('detailModal')">閉じる</button>
+          <button class="btn btn-secondary" onclick="openHTMLPreview()">開く ↗</button>
+          <button class="btn btn-primary" onclick="updateItemDetails()">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. デフォルトのFirebase接続設定 ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyCIWQzF_drCJqu0p2pPVYfdA_EVIJSDH2k",
+      authDomain: "yamatest-e394f.firebaseapp.com",
+      projectId: "yamatest-e394f",
+      storageBucket: "yamatest-e394f.firebasestorage.app",
+      messagingSenderId: "725899974814",
+      appId: "1:725899974814:web:7bb050e79938a7f140838f",
+      measurementId: "G-REJEYVRBEH"
+    };
+
+    // Firebase 初期化
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let items = [];
+    let selectedFileContent = "";
+    let activeItemId = null;
+
+    // --- 2. リアルタイム・クラウド同期の開始 ---
+    window.addEventListener('DOMContentLoaded', () => {
+      listenToFirestore();
+    });
+
+    // Firebase Firestore の変更をリアルタイム監視（どの端末で変更されても即座に同期）
+    function listenToFirestore() {
+      db.collection('html_docs').onSnapshot((snapshot) => {
+        items = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        renderList();
+      }, (error) => {
+        console.error("Firestore Listen Error:", error);
+        alert("Firestoreからのデータ取得に失敗しました。Security Rulesの設定をご確認ください。");
+      });
+    }
+
+    // --- 3. UI 描画処理 ---
+    function renderList() {
+      const container = document.getElementById('mainContainer');
+      container.innerHTML = "";
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">☁️</div>
+            <h3>クラウド上にHTMLファイルがありません</h3>
+            <p style="margin-top: 6px; font-size: 14px;">右上ボタンからインポートすると全端末に共有されます</p>
+          </div>`;
+        return;
+      }
+
+      // グループごとに分類
+      const groups = {};
+      items.forEach(item => {
+        const gName = item.group || '未分類';
+        if (!groups[gName]) groups[gName] = [];
+        groups[gName].push(item);
+      });
+
+      // グループ順にレンダリング
+      Object.keys(groups).sort().forEach(gName => {
+        const groupEl = document.createElement('div');
+        groupEl.className = 'group-section';
+
+        const headerEl = document.createElement('div');
+        headerEl.className = 'group-header';
+        headerEl.innerHTML = `<span>${escapeHtml(gName)}</span><span class="group-count">${groups[gName].length} 件</span>`;
+
+        const listEl = document.createElement('div');
+        listEl.className = 'item-list';
+
+        groups[gName].forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.onclick = () => openDetailModal(item.id);
+
+          const formattedDate = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('ja-JP') : '-';
+
+          card.innerHTML = `
+            <div class="item-info">
+              <div class="file-icon">＜＞</div>
+              <div>
+                <div class="item-title">${escapeHtml(item.title)}</div>
+                <div class="item-date">更新: ${formattedDate}</div>
+              </div>
+            </div>
+            <span class="chevron">❯</span>
+          `;
+          listEl.appendChild(card);
+        });
+
+        groupEl.appendChild(headerEl);
+        groupEl.appendChild(listEl);
+        container.appendChild(groupEl);
+      });
+    }
+
+    // --- 4. インポート・Firebaseアップロード処理 ---
+    function openImportModal() {
+      selectedFileContent = "";
+      document.getElementById('importTitle').value = "";
+      document.getElementById('htmlFileInput').value = "";
+      document.getElementById('newGroupName').value = "";
+
+      updateGroupDropdown('importGroupSelect');
+      openModal('importModal');
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        selectedFileContent = event.target.result;
+
+        // HTML内の <title> タグを自動検出
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(selectedFileContent, 'text/html');
+        const extractedTitle = doc.querySelector('title')?.textContent || file.name.replace(/\.[^/.]+$/, "");
+
+        document.getElementById('importTitle').value = extractedTitle;
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleNewGroupInput(val) {
+      document.getElementById('newGroupWrapper').style.display = (val === '__NEW__') ? 'block' : 'none';
+    }
+
+    async function saveImportedHTML() {
+      const title = document.getElementById('importTitle').value.trim();
+      const groupSelect = document.getElementById('importGroupSelect').value;
+      let groupName = (groupSelect === '__NEW__') ? document.getElementById('newGroupName').value.trim() || '未分類' : groupSelect;
+
+      if (!title) return alert('タイトルを入力してください。');
+      if (!selectedFileContent) return alert('HTMLファイルを選択してください。');
+
+      const saveBtn = document.getElementById('saveImportBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '保存中...';
+
+      const docId = 'doc_' + Date.now();
+      const newItem = {
+        title: title,
+        group: groupName,
+        content: selectedFileContent,
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        // Firebase Cloud Firestoreへ保存
+        await db.collection('html_docs').doc(docId).set(newItem);
+        closeModal('importModal');
+      } catch (e) {
+        console.error("Firestore Save Error:", e);
+        alert("クラウドへの保存に失敗しました: " + e.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '保存';
+      }
+    }
+
+    // --- 5. 詳細・編集・削除処理 ---
+    function openDetailModal(id) {
+      activeItemId = id;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById('editTitleInput').value = item.title;
+      updateGroupDropdown('editGroupSelect', item.group);
+
+      openModal('detailModal');
+    }
+
+    async function updateItemDetails() {
+      const item = items.find(i => i.id === activeItemId);
+      if (!item) return;
+
+      const newTitle = document.getElementById('editTitleInput').value.trim();
+      const newGroup = document.getElementById('editGroupSelect').value;
+
+      if (!newTitle) return alert('タイトルを入力してください。');
+
+      try {
+        await db.collection('html_docs').doc(item.id).update({
+          title: newTitle,
+          group: newGroup,
+          updatedAt: new Date().toISOString()
+        });
+        closeModal('detailModal');
+      } catch (e) {
+        console.error("Firestore Update Error:", e);
+        alert("更新に失敗しました: " + e.message);
+      }
+    }
+
+    async function deleteCurrentItem() {
+      if (!confirm('このHTMLファイルをクラウドから削除してもよろしいですか？（すべての端末から削除されます）')) return;
+
+      try {
+        await db.collection('html_docs').doc(activeItemId).delete();
+        closeModal('detailModal');
+      } catch (e) {
+        console.error("Firestore Delete Error:", e);
+        alert("削除に失敗しました: " + e.message);
+      }
+    }
+
+    function openHTMLPreview() {
+      const item = items.find(i => i.id === activeItemId);
+      if (!item) return;
+
+      const blob = new Blob([item.content], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    }
+
+    // --- 6. ユーティリティ ---
+    function updateGroupDropdown(selectId, selectedVal = '') {
+      const select = document.getElementById(selectId);
+      const uniqueGroups = Array.from(new Set(items.map(i => i.group || '未分類')));
+
+      select.innerHTML = uniqueGroups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+
+      if (selectId === 'importGroupSelect') {
+        select.innerHTML += `<option value="__NEW__">＋ 新しいグループを作成</option>`;
+        toggleNewGroupInput(select.value);
+      } else if (selectedVal) {
+        select.value = selectedVal;
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      })[m]);
+    }
+  </script>
+</body>
+</html>
